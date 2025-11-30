@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Students by Major</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/handlebars.js/4.7.7/handlebars.min.js"></script>
+    
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.0/js/bootstrap.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Calibri', 'Trebuchet MS', sans-serif;
+        }
+        
+        .btn {
+            margin: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Select a Major</h2>
+        
+        <div style="padding: 10px 0;">
+            <button type="button" class="btn btn-primary" onclick="loadStudents('CIT')">CIT Majors</button>
+            <button type="button" class="btn btn-primary" onclick="loadStudents('BUS')">Business Majors</button>
+        </div>
+        
+        <h3>We filter our dataset by major</h3>
+        <div id="studentTable"></div>
+    </div>
+
+    <script id="student-template" type="text/x-handlebars-template">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Major</th>
+                    <th>Midterm</th>
+                    <th>Final</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each students}}
+                <tr>
+                    <td>{{name}}</td>
+                    <td>{{major}}</td>
+                    <td>{{midterm}}</td>
+                    <td>{{final}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </script>
+
+    <script>
+        async function loadStudents(selectedMajor) {
+            const resultDiv = document.getElementById('studentTable');
+
+            try {
+                const response = await fetch('cit5students.json');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to load student data');
+                }
+
+                const allStudents = await response.json();
+                
+                const filteredStudents = allStudents.filter(student => student.major === selectedMajor);
+
+                const templateSource = document.getElementById('student-template').innerHTML;
+                const template = Handlebars.compile(templateSource);
+                
+                const html = template({ students: filteredStudents });
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="alert alert-danger">Error loading students: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
